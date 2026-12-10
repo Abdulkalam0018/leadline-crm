@@ -1,0 +1,229 @@
+@import "tailwindcss";
+@import "@fontsource-variable/manrope";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Leadline design tokens. Graphite ink and sidebar, white working surfaces, one emerald brand
+ * colour for actions and AI, amber for "due today" and red for "overdue". Status colours mean
+ * the same thing everywhere: on rows, chips, the funnel and the board.
+ */
+:root {
+  --background: #f4f5f7;
+  --foreground: #14161b;
+  --card: #ffffff;
+  --card-foreground: #14161b;
+  --popover: #ffffff;
+  --popover-foreground: #14161b;
+  --primary: #14161b;
+  --primary-foreground: #ffffff;
+  --secondary: #eef0f3;
+  --secondary-foreground: #14161b;
+  --muted: #eef0f3;
+  --muted-foreground: #5b616e;
+  --accent: #eef0f3;
+  --accent-foreground: #14161b;
+  --destructive: #d2483b;
+  --border: #e4e6eb;
+  --input: #dfe2e8;
+  --ring: #1f9d6b;
+  --radius: 0.7rem;
+
+  --brand: #1f9d6b;
+  --brand-foreground: #ffffff;
+  --brand-soft: #e4f5ee;
+  --due: #b8730f;
+  --due-soft: #fcf1df;
+  --late: #d2483b;
+  --late-soft: #fbe9e7;
+
+  --chart-1: #1f9d6b;
+  --chart-2: #3b6fe0;
+  --chart-3: #7a5af8;
+  --chart-4: #e39b2d;
+  --chart-5: #d2483b;
+
+  --stage-lead: #9aa4b5;
+  --stage-qualified: #3b6fe0;
+  --stage-proposal: #7a5af8;
+  --stage-won: #1f9d6b;
+  --stage-lost: #c9a49e;
+
+  --sidebar: #14161b;
+  --sidebar-foreground: #c9cdd6;
+  --sidebar-primary: #1f9d6b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #23262f;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #262a33;
+  --sidebar-ring: #1f9d6b;
+}
+
+.dark {
+  --background: #0d0e11;
+  --foreground: #eceef2;
+  --card: #16181d;
+  --card-foreground: #eceef2;
+  --popover: #1a1c22;
+  --popover-foreground: #eceef2;
+  --primary: #eceef2;
+  --primary-foreground: #14161b;
+  --secondary: #22252c;
+  --secondary-foreground: #eceef2;
+  --muted: #22252c;
+  --muted-foreground: #9aa1ae;
+  --accent: #22252c;
+  --accent-foreground: #eceef2;
+  --destructive: #ef6b5e;
+  --border: #272a31;
+  --input: #2e323a;
+  --ring: #34c38f;
+
+  --brand: #2bb57f;
+  --brand-foreground: #06140e;
+  --brand-soft: #123327;
+  --due: #f0b35a;
+  --due-soft: #3a2a10;
+  --late: #ef6b5e;
+  --late-soft: #3d1a16;
+
+  --chart-1: #2bb57f;
+  --chart-2: #5b8cf0;
+  --chart-3: #9a80ff;
+  --chart-4: #f0b35a;
+  --chart-5: #ef6b5e;
+
+  --sidebar: #0a0b0d;
+  --sidebar-foreground: #b4b9c4;
+  --sidebar-accent: #1b1e24;
+  --sidebar-border: #1d2026;
+}
+
+@theme inline {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+  --color-due: var(--due);
+  --color-due-soft: var(--due-soft);
+  --color-late: var(--late);
+  --color-late-soft: var(--late-soft);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-stage-lead: var(--stage-lead);
+  --color-stage-qualified: var(--stage-qualified);
+  --color-stage-proposal: var(--stage-proposal);
+  --color-stage-won: var(--stage-won);
+  --color-stage-lost: var(--stage-lost);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    min-height: 100dvh;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* The AI's words arrive a few at a time; a soft caret shows it's still writing. */
+.ai-caret::after {
+  content: "▍";
+  margin-left: 1px;
+  color: var(--brand);
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Markdown inside assistant answers. */
+.prose-chat p + p,
+.prose-chat ul,
+.prose-chat ol {
+  margin-top: 0.5rem;
+}
+.prose-chat ul {
+  list-style: disc;
+  padding-left: 1.1rem;
+}
+.prose-chat ol {
+  list-style: decimal;
+  padding-left: 1.2rem;
+}
+.prose-chat li + li {
+  margin-top: 0.2rem;
+}
+.prose-chat strong {
+  font-weight: 700;
+}
