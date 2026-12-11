@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { AlarmClockIcon, MailIcon, MoreHorizontalIcon } from "lucide-react";
+import { AlarmClockIcon, LeafIcon, MailIcon, MoreHorizontalIcon } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import {
@@ -34,7 +34,7 @@ export function DueChip({ dueOn, today }: { dueOn: string; today: string }) {
   return (
     <span
       className={cn(
-        "shrink-0 rounded-md px-2 py-0.5 text-xs font-bold whitespace-nowrap",
+        "shrink-0 rounded-full px-2 py-1 text-xs font-medium whitespace-nowrap",
         tone === "late" && "bg-late-soft text-late",
         tone === "due" && "bg-due-soft text-due",
         tone === "later" && "bg-muted text-muted-foreground",
@@ -113,13 +113,29 @@ export function FollowUpList({
   }
 
   if (visible.length === 0) {
-    return <p className="px-5 py-8 text-center text-sm text-muted-foreground">{emptyText}</p>;
+    return (
+      <div className="px-5 py-8 text-center">
+        <LeafIcon className="mx-auto mb-3 size-6 text-brand" />
+        <p className="editorial text-xl">{emptyText}</p>
+        {emptyText === "You’re all caught up." && (
+          <>
+            <p className="mt-2 text-sm text-muted-foreground">Good relationships are built one follow-up at a time.</p>
+            <Link className="mt-3 inline-block text-sm text-brand underline" href="/contacts">
+              Open contacts
+            </Link>
+          </>
+        )}
+      </div>
+    );
   }
 
   return (
     <ul className="divide-y">
       {visible.map((f) => (
-        <li key={f.id} className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40 sm:px-5">
+        <li
+          key={f.id}
+          className="group flex items-center gap-2.5 px-4 py-4 transition-colors hover:bg-muted/40 sm:px-5"
+        >
           <Checkbox
             className="size-[18px]"
             aria-label={`Mark “${f.title}” as done`}
@@ -127,27 +143,15 @@ export function FollowUpList({
           />
           <ContactAvatar name={f.contactName} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{f.title}</p>
-            <p className="truncate text-xs text-muted-foreground">
+            <p className="text-sm font-semibold">
               <Link href={`/contacts/${f.contactId}`} className="hover:text-foreground hover:underline">
                 {f.contactName}
               </Link>
-              {f.company ? ` · ${f.company}` : ""}
-              {f.dealLabel ? ` · ${f.dealLabel}` : ""}
             </p>
+            <p className="text-xs text-muted-foreground">{f.company}</p>
+            <p className="mt-1 text-sm">{f.title}</p>
+            <p className="text-xs text-muted-foreground">{f.dealLabel}</p>
           </div>
-          {showAi && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="hidden text-brand opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 sm:inline-flex"
-              onClick={() =>
-                askAssistant(`Write a short follow-up email to ${f.contactName} so I can "${f.title}". Use what my notes say about them.`)
-              }
-            >
-              <MailIcon /> Draft email
-            </Button>
-          )}
           <DueChip dueOn={f.dueOn} today={today} />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -156,6 +160,20 @@ export function FollowUpList({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
+              {showAi && (
+                <DropdownMenuItem
+                  onSelect={() =>
+                    askAssistant(
+                      `Write a short follow-up email to ${f.contactName} about "${f.title}". Use the notes on their record.`,
+                    )
+                  }
+                >
+                  <MailIcon /> Draft email
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem asChild>
+                <Link href={`/contacts/${f.contactId}`}>Open contact</Link>
+              </DropdownMenuItem>
               <DropdownMenuLabel className="flex items-center gap-1.5">
                 <AlarmClockIcon className="size-3.5" /> Snooze
               </DropdownMenuLabel>

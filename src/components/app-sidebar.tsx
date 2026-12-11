@@ -9,8 +9,8 @@ import {
   KanbanSquareIcon,
   LogOutIcon,
   MoonIcon,
-  SearchIcon,
-  SparklesIcon,
+  BookOpenIcon,
+  NotebookPenIcon,
   SunIcon,
   SunriseIcon,
   TargetIcon,
@@ -38,7 +38,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Kbd } from "@/components/ui/kbd";
+import { useSidebar } from "@/components/ui/sidebar";
 import { LogoMark } from "@/components/logo";
 import { ContactAvatar } from "@/components/contact-avatar";
 import { useAppState } from "@/components/app-state";
@@ -47,12 +47,15 @@ import { logOut } from "@/app/actions/auth";
 export function AppSidebar({
   user,
   dueCount,
+  hasContacts,
 }: {
   user: { name: string; email: string; isDemo: boolean };
   dueCount: number;
+  hasContacts: boolean;
 }) {
   const pathname = usePathname();
-  const { setCommandOpen, setAssistantOpen } = useAppState();
+  const { setOpenMobile } = useSidebar();
+  const { setAssistantOpen } = useAppState();
   const { resolvedTheme, setTheme } = useTheme();
 
   const nav = [
@@ -69,23 +72,12 @@ export function AppSidebar({
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <Link href="/today" className="font-extrabold">
-                <span className="grid size-8 place-items-center rounded-lg bg-sidebar-accent">
-                  <LogoMark light />
+              <Link href="/today" onClick={() => setOpenMobile(false)} className="font-extrabold">
+                <span className="grid size-8 shrink-0 place-items-center text-brand [&>svg]:size-8">
+                  <LogoMark />
                 </span>
-                <span className="text-base text-white">Leadline</span>
+                <span className="wordmark">Leadline</span>
               </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              onClick={() => setCommandOpen(true)}
-              tooltip="Search (⌘K)"
-              className="bg-sidebar-accent/60 text-sidebar-foreground/80"
-            >
-              <SearchIcon />
-              <span className="flex-1">Search or jump to…</span>
-              <Kbd className="border-sidebar-border bg-transparent text-sidebar-foreground/70">⌘K</Kbd>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -99,20 +91,22 @@ export function AppSidebar({
               {nav.map((item) => {
                 const active =
                   item.href === "/contacts"
-                    ? pathname === "/contacts" || (/^\/contacts\/[0-9a-f-]{36}/.test(pathname))
+                    ? pathname === "/contacts" || /^\/contacts\/[0-9a-f-]{36}/.test(pathname)
                     : pathname === item.href || pathname.startsWith(`${item.href}/`);
                 return (
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton asChild isActive={active} tooltip={item.label}>
-                      <Link href={item.href} aria-current={active ? "page" : undefined}>
+                      <Link
+                        href={item.href}
+                        onClick={() => setOpenMobile(false)}
+                        aria-current={active ? "page" : undefined}
+                      >
                         <item.icon />
                         <span>{item.label}</span>
                       </Link>
                     </SidebarMenuButton>
                     {item.badge ? (
-                      <SidebarMenuBadge className="rounded-full bg-late text-white peer-data-[active=true]/menu-button:text-white">
-                        {item.badge}
-                      </SidebarMenuBadge>
+                      <SidebarMenuBadge className="rounded-full bg-card text-brand">{item.badge}</SidebarMenuBadge>
                     ) : null}
                   </SidebarMenuItem>
                 );
@@ -121,16 +115,34 @@ export function AppSidebar({
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
-          <SidebarGroupLabel>AI</SidebarGroupLabel>
+          <SidebarGroupLabel>Intelligence</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton onClick={() => setAssistantOpen(true)} tooltip="Ask Leadline">
-                  <SparklesIcon className="text-brand" />
+                <SidebarMenuButton
+                  onClick={() => {
+                    setOpenMobile(false);
+                    setAssistantOpen(true);
+                  }}
+                  tooltip="Ask Leadline"
+                >
+                  <NotebookPenIcon />
                   <span>Ask Leadline</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
+            {hasContacts && (
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild tooltip="Revenue overview">
+                    <Link href="/today#revenue" onClick={() => setOpenMobile(false)}>
+                      <BookOpenIcon />
+                      Revenue overview
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            )}
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
@@ -143,7 +155,7 @@ export function AppSidebar({
                 <SidebarMenuButton size="lg" aria-label="Account menu">
                   <ContactAvatar name={user.name} className="size-8 rounded-lg" />
                   <span className="grid flex-1 text-left leading-tight">
-                    <span className="truncate font-semibold text-white">{user.name}</span>
+                    <span className="truncate font-semibold text-foreground">{user.name}</span>
                     <span className="truncate text-xs">{user.isDemo ? "Demo account" : user.email}</span>
                   </span>
                   <ChevronsUpDownIcon className="ml-auto" />

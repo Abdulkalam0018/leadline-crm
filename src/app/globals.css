@@ -1,109 +1,81 @@
 @import "tailwindcss";
-@import "@fontsource-variable/manrope";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * Leadline design tokens. Graphite ink and sidebar, white working surfaces, one emerald brand
- * colour for actions and AI, amber for "due today" and red for "overdue". Status colours mean
- * the same thing everywhere: on rows, chips, the funnel and the board.
- */
 :root {
-  --background: #f4f5f7;
-  --foreground: #14161b;
-  --card: #ffffff;
-  --card-foreground: #14161b;
-  --popover: #ffffff;
-  --popover-foreground: #14161b;
-  --primary: #14161b;
-  --primary-foreground: #ffffff;
-  --secondary: #eef0f3;
-  --secondary-foreground: #14161b;
-  --muted: #eef0f3;
-  --muted-foreground: #5b616e;
-  --accent: #eef0f3;
-  --accent-foreground: #14161b;
-  --destructive: #d2483b;
-  --border: #e4e6eb;
-  --input: #dfe2e8;
-  --ring: #1f9d6b;
-  --radius: 0.7rem;
-
-  --brand: #1f9d6b;
-  --brand-foreground: #ffffff;
-  --brand-soft: #e4f5ee;
-  --due: #b8730f;
-  --due-soft: #fcf1df;
-  --late: #d2483b;
-  --late-soft: #fbe9e7;
-
-  --chart-1: #1f9d6b;
-  --chart-2: #3b6fe0;
-  --chart-3: #7a5af8;
-  --chart-4: #e39b2d;
-  --chart-5: #d2483b;
-
-  --stage-lead: #9aa4b5;
-  --stage-qualified: #3b6fe0;
-  --stage-proposal: #7a5af8;
-  --stage-won: #1f9d6b;
-  --stage-lost: #c9a49e;
-
-  --sidebar: #14161b;
-  --sidebar-foreground: #c9cdd6;
-  --sidebar-primary: #1f9d6b;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #23262f;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #262a33;
-  --sidebar-ring: #1f9d6b;
+  color-scheme: light;
+  --background: #f7f4ee;
+  --foreground: #242820;
+  --card: #fffdf9;
+  --secondary: #f0ebe2;
+  --muted-foreground: #62685d;
+  --border: #e1dbcf;
+  --input: #cbc8bc;
+  --brand: #3f5a47;
+  --brand-foreground: #fffdf5;
+  --brand-soft: #e5ede1;
+  --due: #845c21;
+  --due-soft: #f4ead4;
+  --late: #994737;
+  --late-soft: #f8e8e1;
+  --stage-lead: #8a9581;
+  --stage-qualified: #718a75;
+  --stage-proposal: #b19770;
+  --stage-won: #4f7457;
+  --stage-lost: #b48b79;
+  --sidebar: #efece4;
+  --sidebar-accent: #dde6d8;
+  --decorative: #d8c8a8;
+  --radius: .62rem;
 }
-
 .dark {
-  --background: #0d0e11;
-  --foreground: #eceef2;
-  --card: #16181d;
-  --card-foreground: #eceef2;
-  --popover: #1a1c22;
-  --popover-foreground: #eceef2;
-  --primary: #eceef2;
-  --primary-foreground: #14161b;
-  --secondary: #22252c;
-  --secondary-foreground: #eceef2;
-  --muted: #22252c;
-  --muted-foreground: #9aa1ae;
-  --accent: #22252c;
-  --accent-foreground: #eceef2;
-  --destructive: #ef6b5e;
-  --border: #272a31;
-  --input: #2e323a;
-  --ring: #34c38f;
-
-  --brand: #2bb57f;
-  --brand-foreground: #06140e;
-  --brand-soft: #123327;
-  --due: #f0b35a;
-  --due-soft: #3a2a10;
-  --late: #ef6b5e;
-  --late-soft: #3d1a16;
-
-  --chart-1: #2bb57f;
-  --chart-2: #5b8cf0;
-  --chart-3: #9a80ff;
-  --chart-4: #f0b35a;
-  --chart-5: #ef6b5e;
-
-  --sidebar: #0a0b0d;
-  --sidebar-foreground: #b4b9c4;
-  --sidebar-accent: #1b1e24;
-  --sidebar-border: #1d2026;
+  color-scheme: dark;
+  --background: #191d19;
+  --foreground: #f1efe7;
+  --card: #232923;
+  --secondary: #2b312a;
+  --muted-foreground: #b3b9ac;
+  --border: #394238;
+  --input: #566053;
+  --brand: #a5bea1;
+  --brand-foreground: #192a1c;
+  --brand-soft: #303f32;
+  --due: #e7bf7a;
+  --due-soft: #423625;
+  --late: #ecac99;
+  --late-soft: #452f29;
+  --sidebar: #20251f;
+  --sidebar-accent: #354236;
 }
-
+:root, .dark {
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --accent: var(--brand-soft);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--late);
+  --ring: var(--brand);
+  --chart-1: var(--brand);
+  --chart-2: var(--stage-qualified);
+  --chart-3: var(--stage-proposal);
+  --chart-4: var(--due);
+  --chart-5: var(--late);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--brand-foreground);
+  --sidebar-accent-foreground: var(--brand);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
 @theme inline {
-  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--inter), system-ui, sans-serif;
+  --font-heading: var(--fraunces), Georgia, serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -203,6 +175,7 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -226,4 +199,78 @@
 }
 .prose-chat strong {
   font-weight: 700;
+}
+
+.wordmark, h1, .editorial, [data-slot="card-title"] {
+  font-family: var(--fraunces), Georgia, serif;
+  font-weight: 450;
+  letter-spacing: -.043em;
+}
+.wordmark { font-size: 1.7rem; font-weight: 550; line-height: 1 }
+.editorial { line-height: 1.13 }
+.eyebrow, [data-slot="sidebar-group-label"] {
+  color: var(--muted-foreground); font-size: .7rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .13em;
+}
+[data-slot="sidebar-header"] { padding-block: 20px 12px }
+[data-slot="sidebar-group"] { padding-block: 10px }
+[data-slot="sidebar-menu-button"][data-size="default"] { height: 39px; gap: 12px; transition: background-color 150ms, color 150ms }
+[data-slot="sidebar-menu-button"][data-active="true"] { box-shadow: inset 2px 0 var(--brand) }
+[data-slot="sidebar-group-label"] { opacity: 1 }
+[data-slot="sidebar-footer"] { border-top: 1px solid var(--border) }
+[data-slot="card-title"] { font-size: 1.3rem; line-height: 1.2 }
+[data-slot="input"], [data-slot="textarea"] { color: var(--foreground) }
+[data-slot="dialog-content"] { max-height: 90dvh; overflow-y: auto; border-radius: 18px }
+[data-slot="sheet-content"] { overflow-y: auto }
+[data-sonner-toast] { box-shadow: 0 6px 24px #333c2818 }
+:where(a, button, select, summary):focus-visible { outline: 2px solid var(--ring); outline-offset: 3px }
+.lucide { stroke-width: 1.65 }
+@keyframes page-in { from { opacity: 0; transform: translateY(5px) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: no-preference) {
+  main > div:first-child, .enter, details[open] > :not(summary) { animation: page-in 210ms ease-out both }
+}
+@media (max-width: 767px) {
+  input, textarea, select { font-size: max(16px, 1em) }
+  [data-slot="button"], [data-slot="sidebar-menu-button"] { min-height: 40px }
+}
+.briefing-cover { position: relative; isolation: isolate; overflow: hidden; background: var(--brand-soft); border: 1px solid var(--border); border-radius: 16px; padding: clamp(20px,2.5vw,32px) }
+.briefing-cover::before { content:""; position:absolute; inset:0 0 0 44%; background: url('/olive-grove.webp') center 75%/cover; mix-blend-mode:multiply; mask-image:linear-gradient(90deg,transparent,#000 40%) }
+.dark .briefing-cover::before { mix-blend-mode: luminosity; opacity:.26 }
+.grove-strip { height:120px; background:url('/olive-grove.webp') center 65%/cover; border-radius:16px }
+.metric-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:16px 0; border-block:1px solid var(--border) }
+.metric-strip > div { padding-inline:20px; border-inline-start:1px solid var(--border) }
+.metric-strip > div:first-child { border:0 }
+.directory th { font-weight:500 }
+.directory td { vertical-align:middle; overflow-wrap:anywhere }
+@media(max-width:1000px) {
+  .directory tbody tr { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); padding:12px }
+  .directory thead { position:absolute; clip-path:inset(50%); height:1px; width:1px; overflow:hidden }
+  .directory td { padding:6px; text-align:left }
+  .directory td:nth-child(3)::before { content:"Open deals"; display:block; color:var(--muted-foreground); font-size:.75rem }
+  .directory td:nth-child(4)>div { flex-wrap:wrap }
+}
+@media(max-width:640px) {
+  .briefing-cover::before { left:60%; opacity:.3 }
+  .metric-strip { grid-template-columns:repeat(2,1fr); row-gap:18px }
+  .metric-strip > div:nth-child(3) { border:0 }
+}
+[data-stage] { background:color-mix(in srgb,var(--stage-tone) 10%,var(--background)); border-top:3px solid var(--stage-tone) }
+[data-stage="lead"] { --stage-tone:var(--stage-lead) }
+[data-stage="qualified"] { --stage-tone:var(--stage-qualified) }
+[data-stage="proposal"] { --stage-tone:var(--stage-proposal) }
+[data-stage="won"] { --stage-tone:var(--stage-won) }
+[data-stage="lost"] { --stage-tone:var(--stage-lost) }
+[data-stage].border-brand { outline:2px solid var(--brand); outline-offset:-2px; background:var(--brand-soft) }
+.assistant-sheet[data-side="right"] { width:min(100%,500px); max-width:500px; height:100dvh }
+.prose-chat { overflow-wrap:anywhere; overflow-x:auto }
+.prose-chat table { border-collapse:collapse; margin-block:12px; font-size:.85rem }
+.prose-chat th, .prose-chat td { padding:8px; border:1px solid var(--border); text-align:left }
+.prose-chat th { background:var(--secondary) }
+[id$="-h"] { scroll-margin-top:5rem }
+.auth-plate { margin:16px; border-radius:18px; background:#e7e5d0 url('/olive-grove.webp') center bottom/cover; color:#304732; padding:clamp(32px,4vw,80px); align-items:flex-start }
+.auth-plate > div { padding:16px 0; text-shadow:0 1px 10px #fff2cf }
+@media (hover:none) { .group form.opacity-0 { opacity:1 } }
+@media (max-width:640px) {
+  [data-slot="checkbox"] { position:relative }
+  [data-slot="checkbox"]::after { content:""; position:absolute; inset:-8px }
 }

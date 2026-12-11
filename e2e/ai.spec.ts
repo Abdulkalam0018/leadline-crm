@@ -106,3 +106,20 @@ test("focus mode works through due follow-ups with drafted emails", async ({ pag
   await page.goto("/today");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("No one is waiting on you today.");
 });
+
+test("assistant tables and record references use the signed-in workspace", async ({ page }) => {
+  await signUp(page);
+  await addContact(page, "Iris Example");
+  const contactUrl = page.url();
+  await page.route("**/api/assistant", route => route.fulfill({
+    contentType: "text/plain",
+    body: "| Contact | Next step |\n| --- | --- |\n| Iris Example | Review the proposal |\n| Unknown Person | Call back |",
+  }));
+  await page.getByRole("button", { name: "Ask AI" }).click();
+  await page.getByLabel("Ask about your clients").fill("What is coming up?");
+  await page.getByRole("button", { name: "Send" }).click();
+  const answer = page.getByTestId("assistant-answer");
+  await expect(answer.getByRole("table")).toContainText("Review the proposal");
+  await expect(answer.getByRole("link")).toHaveCount(1);
+  await expect(answer.getByRole("link", { name: "Iris Example" })).toHaveAttribute("href", new URL(contactUrl).pathname);
+});

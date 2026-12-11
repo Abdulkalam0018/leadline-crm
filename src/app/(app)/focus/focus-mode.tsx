@@ -3,7 +3,16 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { AlarmClockIcon, CheckIcon, CopyIcon, MailIcon, PartyPopperIcon, RefreshCwIcon, SkipForwardIcon, SparklesIcon } from "lucide-react";
+import {
+  AlarmClockIcon,
+  CheckIcon,
+  CopyIcon,
+  MailIcon,
+  LeafIcon,
+  RefreshCwIcon,
+  SkipForwardIcon,
+  NotebookTextIcon,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -30,7 +39,17 @@ export type FocusItem = {
 
 type Outcome = "done" | "snoozed" | "skipped";
 
-export function FocusMode({ items, today, upcoming, aiEnabled }: { items: FocusItem[]; today: string; upcoming: boolean; aiEnabled: boolean }) {
+export function FocusMode({
+  items,
+  today,
+  upcoming,
+  aiEnabled,
+}: {
+  items: FocusItem[];
+  today: string;
+  upcoming: boolean;
+  aiEnabled: boolean;
+}) {
   // The queue is fixed when the page opens, so finishing items doesn't reshuffle it.
   const [queue] = useState(items);
   const [index, setIndex] = useState(0);
@@ -106,9 +125,11 @@ export function FocusMode({ items, today, upcoming, aiEnabled }: { items: FocusI
   if (queue.length === 0) {
     return (
       <div className="mx-auto max-w-lg py-16 text-center">
-        <PartyPopperIcon className="mx-auto size-10 text-brand" />
+        <LeafIcon className="mx-auto size-10 text-brand" />
         <h1 className="mt-4 text-3xl font-extrabold">You&rsquo;re all caught up.</h1>
-        <p className="mt-2 text-muted-foreground">Nothing is due in the next week. Add follow-ups from a client page to plan ahead.</p>
+        <p className="mt-2 text-muted-foreground">
+          Nothing is due in the next week. Add follow-ups from a client page to plan ahead.
+        </p>
         <Button asChild className="mt-6">
           <Link href="/contacts">Open contacts</Link>
         </Button>
@@ -121,7 +142,7 @@ export function FocusMode({ items, today, upcoming, aiEnabled }: { items: FocusI
     const snoozed = outcomes.filter((o) => o === "snoozed").length;
     return (
       <div className="mx-auto max-w-lg py-16 text-center">
-        <PartyPopperIcon className="mx-auto size-10 text-brand" />
+        <LeafIcon className="mx-auto size-10 text-brand" />
         <h1 className="mt-4 text-3xl font-extrabold">Queue cleared.</h1>
         <p className="mt-2 text-muted-foreground">
           {done} done, {snoozed} snoozed, {outcomes.length - done - snoozed} skipped.
@@ -134,114 +155,154 @@ export function FocusMode({ items, today, upcoming, aiEnabled }: { items: FocusI
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="mx-auto max-w-6xl space-y-6">
+      <Link href="/today" className="text-sm text-brand hover:underline">
+        ← Back to Today
+      </Link>
       <div className="flex items-center gap-3 text-sm text-muted-foreground">
         <span className="shrink-0 font-semibold tabular">
           {index + 1} of {queue.length}
         </span>
-        <Progress value={Math.max(4, (index / queue.length) * 100)} className="h-1.5" aria-label="Progress through the queue" />
+        <Progress
+          value={((index + 1) / queue.length) * 100}
+          className="h-1.5"
+          aria-label="Progress through the queue"
+        />
         {upcoming && <span className="shrink-0">Coming up this week</span>}
       </div>
 
-      <div className="flex items-start gap-4">
-        <ContactAvatar name={item.contactName} className="size-12 text-base" />
-        <div className="min-w-0 flex-1">
-          <p className="text-sm text-muted-foreground">
-            <Link href={`/contacts/${item.contactId}`} className="hover:underline">
-              {item.contactName}
-            </Link>
-            {item.company ? ` · ${item.company}` : ""}
-          </p>
-          <h1 className="text-2xl font-extrabold sm:text-3xl">{item.title}</h1>
-        </div>
-        <DueChip dueOn={item.dueOn} today={today} />
-      </div>
-
-      <Card className="gap-3 py-4">
-        <CardContent className="space-y-3">
-          <p className="flex items-center gap-1.5 text-sm font-bold">
-            <SparklesIcon className="size-4 text-brand" /> Why now
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {item.why.map((w) => (
-              <span key={w} className="rounded-lg bg-muted px-2.5 py-1 text-sm">
-                {w}
-              </span>
-            ))}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)]">
+        <section className="space-y-5">
+          <p className="eyebrow">Focus mode</p>
+          <div className="flex flex-wrap items-start gap-3">
+            <ContactAvatar name={item.contactName} className="size-12 text-base" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-muted-foreground">
+                <Link href={`/contacts/${item.contactId}`} className="hover:underline">
+                  {item.contactName}
+                </Link>
+                {item.company ? ` · ${item.company}` : ""}
+              </p>
+              <h1 className="text-2xl font-extrabold sm:text-3xl">{item.title}</h1>
+            </div>
+            <DueChip dueOn={item.dueOn} today={today} />
           </div>
-          {item.lastNote && <p className="border-l-2 pl-3 text-sm text-muted-foreground">{item.lastNote}</p>}
-        </CardContent>
-      </Card>
 
-      <Card className="gap-3 py-4">
-        <CardContent className="space-y-3">
-          <div className="flex items-center justify-between">
-            <p className="flex items-center gap-1.5 text-sm font-bold">
-              <MailIcon className="size-4" /> {aiEnabled ? "Email drafted by AI" : "Your email"}
-            </p>
-            {aiEnabled && (
-              <Button variant="ghost" size="sm" onClick={() => void draft(item)} disabled={drafting}>
-                <RefreshCwIcon className={drafting ? "animate-spin" : ""} /> Rewrite
+          <Card className="gap-3 py-4">
+            <CardContent className="space-y-3">
+              <p className="flex items-center gap-1.5 text-sm font-bold">
+                <NotebookTextIcon className="size-4 text-brand" /> Why now
+              </p>
+              <ul className="space-y-3 border-l border-brand/30 pl-4">
+                {item.why.map((w) => (
+                  <li key={w} className="text-sm">
+                    {w}
+                  </li>
+                ))}
+              </ul>
+              {item.lastNote && (
+                <div className="border-t pt-4">
+                  <p className="eyebrow mb-2">Latest note</p>
+                  <p className="text-sm leading-relaxed">{item.lastNote}</p>
+                </div>
+              )}
+              <Link href={`/contacts/${item.contactId}`} className="inline-block text-sm text-brand underline">
+                View full history
+              </Link>
+            </CardContent>
+          </Card>
+        </section>
+        <div className="min-w-0 space-y-4">
+          <Card className="gap-3 py-6">
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between">
+                <p className="flex items-center gap-1.5 text-sm font-bold">
+                  <MailIcon className="size-4" /> {aiEnabled ? "Email draft" : "Your email"}
+                </p>
+                {aiEnabled && (
+                  <Button variant="ghost" size="sm" onClick={() => void draft(item)} disabled={drafting}>
+                    <RefreshCwIcon className={drafting ? "animate-spin" : ""} /> Rewrite
+                  </Button>
+                )}
+              </div>
+              <p className="border-y py-3 text-sm text-muted-foreground">
+                To <span className="ml-3 text-foreground">{item.email || item.contactName}</span>
+              </p>
+              {draftError && (
+                <p role="alert" className="rounded-lg bg-late-soft px-3 py-2 text-sm text-late">
+                  {draftError}
+                </p>
+              )}
+              {drafting ? (
+                <div className="min-h-72 space-y-2" role="status" aria-label="Drafting the email">
+                  <Skeleton className="h-9 w-2/3" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-11/12" />
+                  <Skeleton className="h-4 w-4/5" />
+                  <Skeleton className="h-4 w-1/3" />
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="focus-subject">Subject</Label>
+                    <Input
+                      id="focus-subject"
+                      value={subject}
+                      onChange={(e) => setSubject(e.target.value)}
+                      className="bg-card"
+                    />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="focus-body">Message</Label>
+                    <Textarea
+                      id="focus-body"
+                      value={body}
+                      onChange={(e) => setBody(e.target.value)}
+                      rows={9}
+                      className="min-h-56 bg-card leading-relaxed"
+                    />
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {item.email && (
+              <Button variant="brand" size="lg" onClick={() => markDone(true)} disabled={busy || drafting || !body}>
+                <MailIcon /> Open in email &amp; mark done
               </Button>
             )}
+            <Button
+              variant={item.email ? "outline" : "default"}
+              size="lg"
+              onClick={() => markDone(false)}
+              disabled={busy}
+            >
+              <CheckIcon /> Mark done
+            </Button>
+            {body && (
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={() =>
+                  navigator.clipboard
+                    .writeText(`Subject: ${subject}\n\n${body}`)
+                    .then(() => toast("Email copied"))
+                    .catch(() => toast.error("Couldn't copy. Select the text and copy it yourself."))
+                }
+              >
+                <CopyIcon /> Copy
+              </Button>
+            )}
+            <Button variant="ghost" size="lg" onClick={snooze} disabled={busy}>
+              <AlarmClockIcon /> Snooze 2 days
+            </Button>
+            <Button variant="ghost" size="lg" onClick={() => advance("skipped")} disabled={busy} className="ml-auto">
+              Skip <SkipForwardIcon />
+            </Button>
           </div>
-          {draftError && (
-            <p role="alert" className="rounded-lg bg-late-soft px-3 py-2 text-sm text-late">
-              {draftError}
-            </p>
-          )}
-          {drafting ? (
-            <div className="space-y-2" aria-label="Drafting the email">
-              <Skeleton className="h-9 w-2/3" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-11/12" />
-              <Skeleton className="h-4 w-4/5" />
-              <Skeleton className="h-4 w-1/3" />
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <div className="grid gap-1.5">
-                <Label htmlFor="focus-subject">Subject</Label>
-                <Input id="focus-subject" value={subject} onChange={(e) => setSubject(e.target.value)} className="bg-card" />
-              </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor="focus-body">Message</Label>
-                <Textarea id="focus-body" value={body} onChange={(e) => setBody(e.target.value)} rows={9} className="bg-card leading-relaxed" />
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <div className="flex flex-wrap items-center gap-2">
-        {item.email && (
-          <Button variant="brand" size="lg" onClick={() => markDone(true)} disabled={busy || drafting || !body}>
-            <MailIcon /> Open in email &amp; mark done
-          </Button>
-        )}
-        <Button variant={item.email ? "outline" : "default"} size="lg" onClick={() => markDone(false)} disabled={busy}>
-          <CheckIcon /> Mark done
-        </Button>
-        {body && (
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={() =>
-              navigator.clipboard
-                .writeText(`Subject: ${subject}\n\n${body}`)
-                .then(() => toast("Email copied"))
-                .catch(() => toast.error("Couldn't copy. Select the text and copy it yourself."))
-            }
-          >
-            <CopyIcon /> Copy
-          </Button>
-        )}
-        <Button variant="ghost" size="lg" onClick={snooze} disabled={busy}>
-          <AlarmClockIcon /> Snooze 2 days
-        </Button>
-        <Button variant="ghost" size="lg" onClick={() => advance("skipped")} disabled={busy} className="ml-auto">
-          Skip <SkipForwardIcon />
-        </Button>
+        </div>
       </div>
     </div>
   );

@@ -46,16 +46,21 @@ export function BriefPanel({ contactId, enabled }: { contactId: string; enabled:
       const res = await addFollowUp(undefined, fd);
       if (res?.ok) {
         setScheduled(true);
-        toast.success("Follow-up scheduled", { description: `${brief.followUp!.title}, ${readableDate(brief.followUp!.dueOn)}` });
+        toast.success("Follow-up scheduled", {
+          description: `${brief.followUp!.title}, ${readableDate(brief.followUp!.dueOn)}`,
+        });
       } else setError(res?.message ?? Object.values(res?.errors ?? {})[0] ?? "Couldn't schedule that.");
     });
   }
 
   return (
-    <section aria-labelledby="brief-h" className="relative overflow-hidden rounded-2xl bg-[#14161B] p-6 text-[#ECEEF2] dark:bg-card dark:ring-1 dark:ring-border">
-      <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-brand/25 blur-3xl" />
+    <section
+      aria-labelledby="brief-h"
+      className="relative overflow-hidden rounded-2xl bg-brand-soft border p-5 text-foreground"
+    >
+      <p className="eyebrow mb-3">Relationship briefing</p>
       <div className="relative flex flex-wrap items-center justify-between gap-3">
-        <h2 id="brief-h" className="flex items-center gap-2 text-lg font-extrabold">
+        <h2 id="brief-h" className="flex items-center gap-2 editorial text-2xl">
           <SparklesIcon className="size-5 text-brand" /> Where things stand
         </h2>
         {enabled && (
@@ -67,17 +72,21 @@ export function BriefPanel({ contactId, enabled }: { contactId: string; enabled:
       </div>
 
       <div className="relative">
-        {!enabled && <p className="mt-2 text-sm text-[#ECEEF2]/70">Add ANTHROPIC_API_KEY to the server to get an AI brief on every contact.</p>}
+        {!enabled && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            Add ANTHROPIC_API_KEY to the server to get an AI brief on every contact.
+          </p>
+        )}
         {enabled && !brief && !error && !pending && (
-          <p className="mt-2 max-w-prose text-sm text-[#ECEEF2]/70">
+          <p className="mt-2 max-w-prose text-sm text-muted-foreground">
             A short read on this relationship from its notes, deals and follow-ups, with the one next step that matters.
           </p>
         )}
         {pending && !brief && (
           <div className="mt-4 space-y-2">
-            <Skeleton className="h-4 w-full bg-white/10" />
-            <Skeleton className="h-4 w-11/12 bg-white/10" />
-            <Skeleton className="h-4 w-2/3 bg-white/10" />
+            <Skeleton className="h-4 w-full bg-muted" />
+            <Skeleton className="h-4 w-11/12 bg-muted" />
+            <Skeleton className="h-4 w-2/3 bg-muted" />
           </div>
         )}
         {error && (
@@ -92,26 +101,34 @@ export function BriefPanel({ contactId, enabled }: { contactId: string; enabled:
               <Typewriter text={brief.summary} />
             </p>
             {brief.risks.length > 0 && (
-              <ul className="space-y-1.5">
-                {brief.risks.map((r) => (
-                  <li key={r} className="flex gap-2 text-sm text-[#ECEEF2]/85">
-                    <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-[#F0B35A]" />
-                    {r}
-                  </li>
-                ))}
-              </ul>
+              <div>
+                <h3 className="mb-2 text-sm font-semibold">Potential risks</h3>
+                <ul className="space-y-1.5">
+                  {brief.risks.map((r) => (
+                    <li key={r} className="flex gap-2 text-sm text-foreground">
+                      <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-due" />
+                      {r}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
-            <div className="rounded-xl bg-white/8 p-4 ring-1 ring-white/10">
+            <div className="rounded-xl bg-card p-4 border">
               <p className="text-xs font-bold text-brand">Next step</p>
               <p className="mt-1 font-semibold">{brief.nextStep}</p>
               {brief.followUp && (
                 <div className="mt-3">
                   {scheduled ? (
-                    <p role="status" className="text-sm text-[#ECEEF2]/80">
+                    <p role="status" className="text-sm text-foreground">
                       Scheduled &ldquo;{brief.followUp.title}&rdquo; for {readableDate(brief.followUp.dueOn)}.
                     </p>
                   ) : (
-                    <Button onClick={schedule} disabled={scheduling} size="sm" className="h-auto bg-[#F0B35A] py-1.5 text-left whitespace-normal text-[#14161B] hover:bg-[#F0B35A]/90">
+                    <Button
+                      onClick={schedule}
+                      disabled={scheduling}
+                      size="sm"
+                      className="h-auto py-2 text-left whitespace-normal"
+                    >
                       <CalendarPlusIcon />
                       Schedule &ldquo;{brief.followUp.title}&rdquo; for {readableDate(brief.followUp.dueOn)}
                     </Button>
@@ -119,7 +136,9 @@ export function BriefPanel({ contactId, enabled }: { contactId: string; enabled:
                 </div>
               )}
             </div>
-            <p className="text-xs text-[#ECEEF2]/50">Written by AI from your notes. Check it before acting on it.</p>
+            <p className="text-xs text-muted-foreground">
+              Written by AI from your notes. Check it before acting on it.
+            </p>
           </div>
         )}
       </div>

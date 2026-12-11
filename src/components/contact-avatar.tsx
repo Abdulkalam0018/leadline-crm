@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 // Stable colour per name, so a client keeps the same avatar everywhere.
-const COLORS = ["#D2483B", "#E39B2D", "#7A5AF8", "#1F9D6B", "#3B6FE0", "#C2417F", "#0E8C9B", "#8A6D3B"];
+const COLORS = ["#e6cebf", "#e5d6ba", "#d9d6e1", "#d4dece", "#ccd9da", "#e3ccd0", "#d9debe", "#e3d2bd"];
 
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -19,7 +19,7 @@ export function ContactAvatar({ name, className }: { name: string; className?: s
   return (
     <span
       aria-hidden="true"
-      className={cn("inline-grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold text-white", className)}
+      className={cn("inline-grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold text-[#3a4037]", className)}
       style={{ background: colorFor(name) }}
     >
       {initials(name)}

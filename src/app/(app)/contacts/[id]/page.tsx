@@ -40,17 +40,22 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="space-y-6">
-      <Link href="/contacts" className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground">
+      <Link
+        href="/contacts"
+        className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground"
+      >
         <ArrowLeftIcon className="size-4" /> Back to contacts
       </Link>
 
-      <header className="flex flex-wrap items-center gap-4">
+      <header className="flex flex-wrap items-center gap-4 border-b pb-6">
         <ContactAvatar name={contact.name} className="size-14 text-lg" />
         <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-extrabold sm:text-4xl">{contact.name}</h1>
-          <p className="text-muted-foreground">{[contact.role, contact.company].filter(Boolean).join(" at ") || "No company yet"}</p>
+          <h1 className="break-words text-3xl sm:text-4xl">{contact.name}</h1>
+          <p className="text-muted-foreground">
+            {[contact.role, contact.company].filter(Boolean).join(" at ") || "No company yet"}
+          </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex max-w-full flex-wrap items-center gap-2 [&_a]:max-w-full [&_a]:whitespace-normal [&_a]:break-all">
           {openValue > 0 && (
             <span className="rounded-lg bg-brand-soft px-3 py-1.5 text-sm font-bold text-brand tabular">
               {formatMoney(openValue, user.currency)} open
@@ -70,14 +75,17 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
               </a>
             </Button>
           )}
+          {ai && (
+            <Button variant="brand" size="sm" asChild className="xl:hidden">
+              <a href="#brief-h">View briefing</a>
+            </Button>
+          )}
           <EditContactSheet contact={contact} />
         </div>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="space-y-6">
-          <BriefPanel contactId={contact.id} enabled={ai} />
-
           <Card className="gap-4">
             <CardHeader>
               <CardTitle id="notes-h" className="text-sm font-extrabold">
@@ -89,66 +97,29 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
               <ol className="space-y-4">
                 {notes.map((n) => (
                   <li key={n.id} className="group relative border-l-2 border-border pl-4">
-                    <span aria-hidden="true" className="absolute top-1.5 -left-[5px] size-2 rounded-full bg-stage-proposal" />
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-1.5 -left-[5px] size-2 rounded-full bg-stage-proposal"
+                    />
                     <p className="text-sm leading-relaxed whitespace-pre-wrap">{n.body}</p>
                     <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
                       <time dateTime={n.createdAt.toISOString()}>{formatTimestamp(n.createdAt, user.timeZone)}</time>
-                      <form action={deleteNote} className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                      <form
+                        action={deleteNote}
+                        className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
+                      >
                         <input type="hidden" name="noteId" value={n.id} />
                         <ConfirmButton message="Delete this note?">Delete</ConfirmButton>
                       </form>
                     </div>
                   </li>
                 ))}
-                {notes.length === 0 && <li className="text-sm text-muted-foreground">No notes yet. Write down what you talked about.</li>}
+                {notes.length === 0 && (
+                  <li className="text-sm text-muted-foreground">No notes yet. Write down what you talked about.</li>
+                )}
               </ol>
             </CardContent>
           </Card>
-        </div>
-
-        <div className="space-y-6">
-          <Card className="gap-4">
-            <CardHeader>
-              <CardTitle id="fu-h" className="text-sm font-extrabold">
-                Follow-ups
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <ul className="space-y-1">
-                {open.map((f) => (
-                  <li key={f.id} className="group flex items-center gap-3 rounded-lg py-1.5">
-                    <FollowUpCheck id={f.id} done={false} title={f.title} />
-                    <p className="min-w-0 flex-1 text-sm font-semibold">{f.title}</p>
-                    <DueChip dueOn={f.dueOn} today={today} />
-                    <form action={deleteFollowUp}>
-                      <input type="hidden" name="followUpId" value={f.id} />
-                      <ConfirmButton message="Delete this follow-up?" label={`Delete ${f.title}`}>
-                        Delete
-                      </ConfirmButton>
-                    </form>
-                  </li>
-                ))}
-                {open.length === 0 && <li className="text-sm text-muted-foreground">Nothing planned. Add the next step below.</li>}
-              </ul>
-              <div className="border-t pt-4">
-                <FollowUpForm contactId={contact.id} defaultDue={today} />
-              </div>
-              {done.length > 0 && (
-                <details className="text-sm">
-                  <summary className="cursor-pointer text-muted-foreground">{done.length} done</summary>
-                  <ul className="mt-2 space-y-1.5">
-                    {done.map((f) => (
-                      <li key={f.id} className="flex items-center gap-3">
-                        <FollowUpCheck id={f.id} done title={f.title} />
-                        <span className="text-muted-foreground line-through">{f.title}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-            </CardContent>
-          </Card>
-
           <Card className="gap-4">
             <CardHeader>
               <CardTitle id="deals-h" className="text-sm font-extrabold">
@@ -177,7 +148,9 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
                     </div>
                   </li>
                 ))}
-                {deals.length === 0 && <li className="py-2 text-sm text-muted-foreground">No deals with {contact.name} yet.</li>}
+                {deals.length === 0 && (
+                  <li className="py-2 text-sm text-muted-foreground">No deals with {contact.name} yet.</li>
+                )}
               </ul>
               <details>
                 <summary className="cursor-pointer text-sm font-semibold text-brand">+ Add a deal</summary>
@@ -185,6 +158,53 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
                   <NewDealForm contactId={contact.id} />
                 </div>
               </details>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="space-y-6">
+          <BriefPanel contactId={contact.id} enabled={ai} />
+          <Card className="gap-4">
+            <CardHeader>
+              <CardTitle id="fu-h" className="text-sm font-extrabold">
+                Follow-ups
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <ul className="space-y-1">
+                {open.map((f) => (
+                  <li key={f.id} className="group flex items-center gap-3 rounded-lg py-1.5">
+                    <FollowUpCheck id={f.id} done={false} title={f.title} />
+                    <p className="min-w-0 flex-1 text-sm font-semibold">{f.title}</p>
+                    <DueChip dueOn={f.dueOn} today={today} />
+                    <form action={deleteFollowUp}>
+                      <input type="hidden" name="followUpId" value={f.id} />
+                      <ConfirmButton message="Delete this follow-up?" label={`Delete ${f.title}`}>
+                        Delete
+                      </ConfirmButton>
+                    </form>
+                  </li>
+                ))}
+                {open.length === 0 && (
+                  <li className="text-sm text-muted-foreground">Nothing planned. Add the next step below.</li>
+                )}
+              </ul>
+              <div className="border-t pt-4">
+                <FollowUpForm contactId={contact.id} defaultDue={today} />
+              </div>
+              {done.length > 0 && (
+                <details className="text-sm">
+                  <summary className="cursor-pointer text-muted-foreground">{done.length} done</summary>
+                  <ul className="mt-2 space-y-1.5">
+                    {done.map((f) => (
+                      <li key={f.id} className="flex items-center gap-3">
+                        <FollowUpCheck id={f.id} done title={f.title} />
+                        <span className="text-muted-foreground line-through">{f.title}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
             </CardContent>
           </Card>
 

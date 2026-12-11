@@ -181,3 +181,14 @@ test("dark mode can be switched on and off", async ({ page }) => {
   await page.getByRole("menuitem", { name: "Light mode" }).click();
   await expect(page.locator("html")).not.toHaveClass(/dark/);
 });
+
+test("searching for a deal opens its contact’s deals section", async ({ page }) => {
+  await signUp(page);
+  await page.getByRole("button", { name: "Load sample data" }).click();
+  await expect(page.getByRole("heading", { name: "Two people are waiting on you." })).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.getByPlaceholder("Search clients, run a command, or ask a question…").fill("Online ordering site");
+  await page.getByRole("option", { name: /Online ordering site.*Priya Raman/ }).click();
+  await expect(page).toHaveURL(/\/contacts\/[0-9a-f-]{36}#deals-h$/);
+  await expect(page.getByRole("heading", { name: "Deals", exact: true })).toBeInViewport();
+});

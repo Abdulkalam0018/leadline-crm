@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import remarkGfm from "remark-gfm";
+import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
-import { ArrowUpIcon, SparklesIcon, SquareIcon, Trash2Icon } from "lucide-react";
+import { ArrowUpIcon, ArrowUpRightIcon, CopyIcon, NotebookPenIcon, SquareIcon, Trash2Icon } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,15 +19,25 @@ const SUGGESTIONS = [
   "Who should I follow up with first today?",
   "Which deals have gone quiet?",
   "How much could I close this month?",
-  "Write a check-in email to Aisha",
+  "Who should I follow up with this week?",
 ];
 
-export function AssistantPanel({ enabled, firstName }: { enabled: boolean; firstName: string }) {
+function mentionsName(answer: string, name: string) {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "u").test(answer);
+}
+
+export function AssistantPanel({ enabled, contacts }: { enabled: boolean; contacts: { id: string; name: string }[] }) {
   const { assistantOpen, setAssistantOpen, takePendingQuestion, pendingQuestion } = useAppState();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ message: string; question: string } | null>(null);
+  const uniqueContacts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const { name } of contacts) counts.set(name, (counts.get(name) ?? 0) + 1);
+    return contacts.filter((c) => c.name && counts.get(c.name) === 1);
+  }, [contacts]);
   const abortRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -65,7 +78,7 @@ export function AssistantPanel({ enabled, firstName }: { enabled: boolean; first
       }
     } catch (e) {
       if ((e as Error).name !== "AbortError") {
-        setError((e as Error).message);
+        setError({ message: (e as Error).message, question });
         setTurns(shown.slice(0, -1));
         if (fromBox) setInput(question);
         else setInput((current) => current || question);
@@ -92,10 +105,10 @@ export function AssistantPanel({ enabled, firstName }: { enabled: boolean; first
 
   return (
     <Sheet open={assistantOpen} onOpenChange={setAssistantOpen}>
-      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
+      <SheetContent className="assistant-sheet flex flex-col gap-0 p-0">
         <SheetHeader className="border-b px-5 py-4">
-          <SheetTitle className="flex items-center gap-2 text-base">
-            <SparklesIcon className="size-4 text-brand" /> Ask Leadline
+          <SheetTitle className="editorial flex items-center gap-2 text-2xl">
+            <NotebookPenIcon className="size-4 text-brand" /> Ask Leadline
           </SheetTitle>
           <SheetDescription>Answers come from your own clients, deals and notes.</SheetDescription>
         </SheetHeader>
@@ -107,19 +120,18 @@ export function AssistantPanel({ enabled, firstName }: { enabled: boolean; first
             </p>
           )}
           {enabled && turns.length === 0 && (
-            <div className="space-y-3">
-              <p className="rounded-xl bg-muted p-3 text-sm leading-relaxed">
-                Hi {firstName}. Ask me anything about your clients: who to chase, what&rsquo;s stalling, or what to write.
-              </p>
-              <div className="flex flex-wrap gap-2">
+            <div className="space-y-6 py-6">
+              <h2 className="editorial text-3xl">What would you like to know about your business?</h2>
+              <div className="divide-y border-y">
                 {SUGGESTIONS.map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => void send(s, false)}
-                    className="rounded-full border px-3 py-1.5 text-left text-xs font-medium transition-colors hover:border-brand hover:text-brand"
+                    className="flex w-full items-center justify-between gap-4 py-4 text-left text-sm hover:text-brand"
                   >
                     {s}
+                    <ArrowUpRightIcon className="size-4 shrink-0 text-brand" />
                   </button>
                 ))}
               </div>
@@ -128,23 +140,63 @@ export function AssistantPanel({ enabled, firstName }: { enabled: boolean; first
           {turns.map((t, i) => (
             <div key={i} className={cn("flex", t.role === "user" ? "justify-end" : "justify-start")}>
               {t.role === "user" ? (
-                <p className="max-w-[85%] rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-sm text-primary-foreground">{t.content}</p>
+                <p className="max-w-[85%] rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-sm text-primary-foreground">
+                  {t.content}
+                </p>
               ) : (
                 <div
                   data-testid="assistant-answer"
                   className={cn(
-                    "prose-chat max-w-[92%] rounded-2xl rounded-bl-md bg-muted px-3.5 py-2.5 text-sm leading-relaxed",
+                    "prose-chat min-w-0 max-w-full py-2.5 text-sm leading-relaxed",
                     streaming && i === turns.length - 1 && "ai-caret",
                   )}
                 >
-                  {t.content ? <ReactMarkdown disallowedElements={["img", "a"]} unwrapDisallowed>{t.content}</ReactMarkdown> : <span className="text-muted-foreground">Thinking…</span>}
+                  {t.content ? (
+                    <ReactMarkdown remarkPlugins={[remarkGfm]} disallowedElements={["img", "a"]} unwrapDisallowed>
+                      {t.content}
+                    </ReactMarkdown>
+                  ) : (
+                    <span className="text-muted-foreground">Thinking…</span>
+                  )}
+                  {t.content && !(streaming && i === turns.length - 1) && (
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        aria-label="Copy response"
+                        className="text-muted-foreground"
+                        onClick={() =>
+                          navigator.clipboard
+                            .writeText(t.content)
+                            .then(() => toast("Response copied"))
+                            .catch(() => toast.error("Select the response to copy it."))
+                        }
+                      >
+                        <CopyIcon className="size-4" />
+                      </button>
+                      {uniqueContacts
+                        .filter((c) => mentionsName(t.content, c.name))
+                        .map((c) => (
+                          <Link
+                            key={c.id}
+                            href={`/contacts/${c.id}`}
+                            onClick={() => setAssistantOpen(false)}
+                            className="text-xs text-brand underline"
+                          >
+                            {c.name}
+                          </Link>
+                        ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
           ))}
           {error && (
             <p role="alert" className="rounded-lg bg-late-soft px-3 py-2 text-sm text-late">
-              {error}
+              {error.message}{" "}
+              <button className="ml-2 underline" onClick={() => void send(error.question, input === error.question)}>
+                Retry
+              </button>
             </p>
           )}
           <div ref={endRef} />
@@ -177,7 +229,13 @@ export function AssistantPanel({ enabled, firstName }: { enabled: boolean; first
               className="max-h-40 min-h-9 resize-none border-0 p-1.5 shadow-none focus-visible:ring-0"
             />
             {streaming ? (
-              <Button type="button" size="icon" variant="secondary" aria-label="Stop" onClick={() => abortRef.current?.abort()}>
+              <Button
+                type="button"
+                size="icon"
+                variant="secondary"
+                aria-label="Stop"
+                onClick={() => abortRef.current?.abort()}
+              >
                 <SquareIcon />
               </Button>
             ) : (

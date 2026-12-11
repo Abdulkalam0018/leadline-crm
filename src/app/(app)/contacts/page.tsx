@@ -28,11 +28,11 @@ export default async function ContactsPage({
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold">Contacts</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Everyone you&rsquo;re working with or talking to.</p>
+          <h1 className="text-3xl font-extrabold">Your relationships.</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{contacts.length} {q ? "matching " : ""}contact{contacts.length === 1 ? "" : "s"} in your directory.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="brand" asChild>
+          <Button variant="outline" asChild>
             <Link href="/contacts/capture">
               <ClipboardPasteIcon /> Paste an email
             </Link>
@@ -69,14 +69,14 @@ export default async function ContactsPage({
             </p>
           ) : (
             <>
-              <p className="text-xl font-extrabold">No contacts yet.</p>
-              <p className="text-muted-foreground">Paste an email or signature and Leadline fills in the details for you.</p>
+              <p className="text-xl font-extrabold">Every great client relationship starts somewhere.</p>
+              <Link href="/contacts/new" className="text-brand underline">Add your first contact</Link><Link href="/contacts/capture" className="text-brand underline">Paste an email</Link>
             </>
           )}
         </Card>
       ) : (
         <Card className="overflow-x-auto py-0">
-          <table className="w-full min-w-[680px] text-left text-sm">
+          <table className="directory w-full text-left text-sm">
             <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
               <tr>
                 <th scope="col" className="px-5 py-3 font-semibold">Name</th>
@@ -119,7 +119,7 @@ export default async function ContactsPage({
                     {c.nextFollowUp ? (
                       <div className="flex items-center gap-2">
                         <DueChip dueOn={c.nextFollowUp.dueOn} today={today} />
-                        <span className="truncate text-xs">{c.nextFollowUp.title}</span>
+                        <span className="text-xs">{c.nextFollowUp.title}</span>
                       </div>
                     ) : (
                       <span className="text-xs text-muted-foreground">None planned</span>
