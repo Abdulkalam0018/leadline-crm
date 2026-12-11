@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import localFont from "next/font/local";
 import "./globals.css";
+import { AmbientNetworkBackground } from "@/components/ambient-network-background";
 
 const inter = localFont({
   src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
@@ -39,7 +40,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html className={`${inter.variable} ${fraunces.variable}`} lang="en" suppressHydrationWarning>
       <body>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
-          <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
+          <AmbientNetworkBackground />
+          <TooltipProvider delayDuration={200}><div className="relative z-10">{children}</div></TooltipProvider>
           <Toaster position="bottom-center" richColors={false} closeButton />
         </ThemeProvider>
       </body>

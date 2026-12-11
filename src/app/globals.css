@@ -8,10 +8,10 @@
   color-scheme: light;
   --background: #f7f4ee;
   --foreground: #242820;
-  --card: #fffdf9;
-  --secondary: #f0ebe2;
+  --card: #eeeae1;
+  --secondary: #e7e1d6;
   --muted-foreground: #62685d;
-  --border: #e1dbcf;
+  --border: #d3ccbf;
   --input: #cbc8bc;
   --brand: #3f5a47;
   --brand-foreground: #fffdf5;
@@ -25,7 +25,7 @@
   --stage-proposal: #b19770;
   --stage-won: #4f7457;
   --stage-lost: #b48b79;
-  --sidebar: #efece4;
+  --sidebar: #e7e4da;
   --sidebar-accent: #dde6d8;
   --decorative: #d8c8a8;
   --radius: .62rem;
@@ -254,7 +254,8 @@
   .metric-strip { grid-template-columns:repeat(2,1fr); row-gap:18px }
   .metric-strip > div:nth-child(3) { border:0 }
 }
-[data-stage] { background:color-mix(in srgb,var(--stage-tone) 10%,var(--background)); border-top:3px solid var(--stage-tone) }
+[data-stage] { background:color-mix(in srgb,var(--stage-tone) 22%,var(--background)); border-top:3px solid var(--stage-tone) }
+.dark [data-stage] { background:color-mix(in srgb,var(--stage-tone) 10%,var(--background)) }
 [data-stage="lead"] { --stage-tone:var(--stage-lead) }
 [data-stage="qualified"] { --stage-tone:var(--stage-qualified) }
 [data-stage="proposal"] { --stage-tone:var(--stage-proposal) }

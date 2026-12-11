@@ -27,7 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           user={{ name: user.name, email: user.email, isDemo: user.isDemo }}
           dueCount={dueCount}
         />
-        <SidebarInset className="min-w-0">
+        <SidebarInset className="min-w-0 bg-transparent">
           <AppHeader isDemo={user.isDemo} />
           <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 xl:px-10 xl:py-8">{children}</main>
         </SidebarInset>

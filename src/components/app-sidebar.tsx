@@ -43,6 +43,7 @@ import { LogoMark } from "@/components/logo";
 import { ContactAvatar } from "@/components/contact-avatar";
 import { useAppState } from "@/components/app-state";
 import { logOut } from "@/app/actions/auth";
+import { BackgroundMotionToggle } from "@/components/ambient-network-background";
 
 export function AppSidebar({
   user,
@@ -149,6 +150,7 @@ export function AppSidebar({
 
       <SidebarFooter>
         <SidebarMenu>
+          <SidebarMenuItem><BackgroundMotionToggle /></SidebarMenuItem>
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
