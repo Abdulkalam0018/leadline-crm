@@ -7,7 +7,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { AppHeader } from "@/components/app-header";
 import { AppStateProvider } from "@/components/app-state";
 import { CommandMenu } from "@/components/command-menu";
-import { AssistantPanel } from "@/components/assistant-panel";
+import { AssistantPanelLoader } from "@/components/assistant-panel-loader";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
@@ -36,7 +36,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         contacts={contactIndex}
         deals={deals.map(({ id, title, contactId, contactName }) => ({ id, title, contactId, contactName }))}
       />
-      <AssistantPanel enabled={aiConfigured()} contacts={contactIndex} />
+      <AssistantPanelLoader enabled={aiConfigured()} contacts={contactIndex} />
     </AppStateProvider>
   );
 }

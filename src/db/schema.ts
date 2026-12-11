@@ -42,7 +42,7 @@ export const contacts = sqliteTable(
       .notNull()
       .default(sql`(unixepoch() * 1000)`),
   },
-  (t) => [index("contacts_user_idx").on(t.userId)],
+  (t) => [index("contacts_user_idx").on(t.userId), index("contacts_user_name_idx").on(t.userId, t.name), index("contacts_user_updated_idx").on(t.userId, t.updatedAt)],
 );
 
 export const deals = sqliteTable(
@@ -67,6 +67,7 @@ export const deals = sqliteTable(
   (t) => [
     index("deals_user_idx").on(t.userId),
     index("deals_contact_idx").on(t.contactId),
+    index("deals_user_stage_changed_idx").on(t.userId, t.stageChangedAt),
   ],
 );
 
@@ -83,7 +84,7 @@ export const notes = sqliteTable(
     body: text("body").notNull(),
     createdAt: createdAt(),
   },
-  (t) => [index("notes_contact_idx").on(t.contactId)],
+  (t) => [index("notes_contact_idx").on(t.contactId), index("notes_user_created_idx").on(t.userId, t.createdAt)],
 );
 
 export const followUps = sqliteTable(
@@ -105,6 +106,7 @@ export const followUps = sqliteTable(
   (t) => [
     index("follow_ups_user_idx").on(t.userId),
     index("follow_ups_contact_idx").on(t.contactId),
+    index("follow_ups_user_done_due_idx").on(t.userId, t.doneAt, t.dueOn, t.createdAt),
   ],
 );
 

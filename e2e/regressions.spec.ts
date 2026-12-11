@@ -56,6 +56,9 @@ test("the chat keeps working after Stop", async ({ page }) => {
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByTestId("assistant-answer").last()).toContainText("Here's what I found for Second question");
   await expect(page.getByRole("alert")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Ask AI" }).click();
+  await expect(page.getByTestId("assistant-answer").last()).toContainText("Here's what I found for Second question");
 });
 
 test("assistant answers never load images", async ({ page }) => {

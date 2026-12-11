@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { and, asc, count, desc, eq, inArray, isNotNull, isNull, lte, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { CurrentUser } from "./auth";
@@ -12,9 +13,9 @@ const { contacts, deals, notes, followUps } = schema;
 export async function listContacts(userId: string, query = "") {
   const [rows, userDeals, open] = await Promise.all([
     db.select().from(contacts).where(eq(contacts.userId, userId)).orderBy(asc(contacts.name)),
-    db.select().from(deals).where(eq(deals.userId, userId)),
+    db.select({ contactId: deals.contactId, stage: deals.stage, valueMinor: deals.valueMinor }).from(deals).where(eq(deals.userId, userId)),
     db
-      .select()
+      .select({ contactId: followUps.contactId, title: followUps.title, dueOn: followUps.dueOn })
       .from(followUps)
       .where(and(eq(followUps.userId, userId), isNull(followUps.doneAt)))
       .orderBy(asc(followUps.dueOn)),
@@ -27,14 +28,23 @@ export async function listContacts(userId: string, query = "") {
       )
     : rows;
 
+  const dealTotals = new Map<string, { count: number; value: number }>();
+  for (const deal of userDeals) {
+    if (!STAGE_INFO[deal.stage].open) continue;
+    const total = dealTotals.get(deal.contactId) ?? { count: 0, value: 0 };
+    total.count++; total.value += deal.valueMinor;
+    dealTotals.set(deal.contactId, total);
+  }
+  const nextFollowUps = new Map<string, (typeof open)[number]>();
+  for (const followUp of open) if (!nextFollowUps.has(followUp.contactId)) nextFollowUps.set(followUp.contactId, followUp);
+
   return filtered.map((c) => {
-    const theirDeals = userDeals.filter((d) => d.contactId === c.id);
-    const openDeals = theirDeals.filter((d) => STAGE_INFO[d.stage].open);
+    const total = dealTotals.get(c.id);
     return {
       ...c,
-      openDealCount: openDeals.length,
-      openValueMinor: openDeals.reduce((s, d) => s + d.valueMinor, 0),
-      nextFollowUp: open.find((f) => f.contactId === c.id) ?? null,
+      openDealCount: total?.count ?? 0,
+      openValueMinor: total?.value ?? 0,
+      nextFollowUp: nextFollowUps.get(c.id) ?? null,
     };
   });
 }
@@ -64,7 +74,7 @@ export async function getContact(userId: string, contactId: string) {
   return { contact, deals: contactDeals, notes: contactNotes, followUps: contactFollowUps };
 }
 
-export async function listDealsWithContacts(userId: string) {
+export const listDealsWithContacts = cache(async (userId: string) => {
   return db
     .select({
       id: deals.id,
@@ -81,9 +91,9 @@ export async function listDealsWithContacts(userId: string) {
     .innerJoin(contacts, eq(contacts.id, deals.contactId))
     .where(eq(deals.userId, userId))
     .orderBy(desc(deals.valueMinor));
-}
+});
 
-export async function listOpenFollowUps(userId: string) {
+export const listOpenFollowUps = cache(async (userId: string) => {
   return db
     .select({
       id: followUps.id,
@@ -97,7 +107,7 @@ export async function listOpenFollowUps(userId: string) {
     .innerJoin(contacts, eq(contacts.id, followUps.contactId))
     .where(and(eq(followUps.userId, userId), isNull(followUps.doneAt)))
     .orderBy(asc(followUps.dueOn), asc(followUps.createdAt));
-}
+});
 
 export async function listRecentNotes(userId: string, limit = 5) {
   return db
@@ -174,13 +184,13 @@ export async function listActivitySources(userId: string) {
 }
 
 /** Light list for the ⌘K palette. */
-export async function listContactIndex(userId: string) {
+export const listContactIndex = cache(async (userId: string) => {
   return db
     .select({ id: contacts.id, name: contacts.name, company: contacts.company })
     .from(contacts)
     .where(eq(contacts.userId, userId))
     .orderBy(asc(contacts.name));
-}
+});
 
 const SNAPSHOT_MAX_CHARS = 60_000;
 const SNAPSHOT_CONTACTS = 150;

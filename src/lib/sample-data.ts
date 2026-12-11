@@ -123,10 +123,14 @@ const DAY = 86_400_000;
 
 export async function seedSampleData(userId: string, todayIso: string) {
   const now = Date.now();
+  const contacts: (typeof schema.contacts.$inferInsert)[] = [];
+  const deals: (typeof schema.deals.$inferInsert)[] = [];
+  const notes: (typeof schema.notes.$inferInsert)[] = [];
+  const followUps: (typeof schema.followUps.$inferInsert)[] = [];
   for (const s of SAMPLE) {
     const contactId = crypto.randomUUID();
     const oldest = Math.max(...s.notes.map((n) => n.daysAgo), ...s.deals.map((d) => d.daysAgo), 1);
-    await db.insert(schema.contacts).values({
+    contacts.push({
       id: contactId,
       userId,
       name: s.name,
@@ -138,8 +142,8 @@ export async function seedSampleData(userId: string, todayIso: string) {
       updatedAt: new Date(now - oldest * DAY),
     });
     if (s.deals.length) {
-      await db.insert(schema.deals).values(
-        s.deals.map((d) => ({
+      deals.push(
+        ...s.deals.map((d) => ({
           userId,
           contactId,
           title: d.title,
@@ -152,8 +156,8 @@ export async function seedSampleData(userId: string, todayIso: string) {
       );
     }
     if (s.notes.length) {
-      await db.insert(schema.notes).values(
-        s.notes.map((n) => ({
+      notes.push(
+        ...s.notes.map((n) => ({
           userId,
           contactId,
           body: n.body,
@@ -162,8 +166,8 @@ export async function seedSampleData(userId: string, todayIso: string) {
       );
     }
     if (s.followUps.length) {
-      await db.insert(schema.followUps).values(
-        s.followUps.map((f) => ({
+      followUps.push(
+        ...s.followUps.map((f) => ({
           userId,
           contactId,
           title: f.title,
@@ -172,4 +176,11 @@ export async function seedSampleData(userId: string, todayIso: string) {
       );
     }
   }
+  // A libSQL batch is atomic and avoids one remote round trip per contact and relation.
+  await db.batch([
+    db.insert(schema.contacts).values(contacts),
+    db.insert(schema.deals).values(deals),
+    db.insert(schema.notes).values(notes),
+    db.insert(schema.followUps).values(followUps),
+  ]);
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
-import { listContacts, listDealsWithContacts } from "@/lib/data";
+import { listContactIndex, listDealsWithContacts, listOpenFollowUps } from "@/lib/data";
 import { formatMoney } from "@/lib/money";
 import { summarize } from "@/lib/pipeline";
 import { todayIn } from "@/lib/dates";
@@ -12,13 +12,14 @@ export const metadata: Metadata = { title: "Pipeline" };
 
 export default async function PipelinePage() {
   const user = await requireUser();
-  const [deals, contacts] = await Promise.all([listDealsWithContacts(user.id), listContacts(user.id)]);
+  const [deals, contacts, followUps] = await Promise.all([listDealsWithContacts(user.id), listContactIndex(user.id), listOpenFollowUps(user.id)]);
   const today = todayIn(user.timeZone);
   const s = summarize(deals, today.slice(0, 7), (d) => todayIn(user.timeZone, d).slice(0, 7));
 
-  const nextSteps = new Map(
-    contacts.map((c) => [c.id, c.nextFollowUp ? { title: c.nextFollowUp.title, dueOn: c.nextFollowUp.dueOn } : null]),
-  );
+  const nextSteps = new Map<string, { title: string; dueOn: string }>();
+  for (const followUp of followUps) {
+    if (!nextSteps.has(followUp.contactId)) nextSteps.set(followUp.contactId, { title: followUp.title, dueOn: followUp.dueOn });
+  }
 
   return (
     <div className="space-y-5">
